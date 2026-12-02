@@ -1712,6 +1712,10 @@ MonoBehaviour:
   maxSpeed: 30
   accelerationTime: 1
   decelerationTime: 1
+  jumpSpeed: 5
+  gravity: {x: 0, y: -9.8}
+  terminalVelocity: 20
+  cyoteTime: 0.1
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
@@ -1804,7 +1808,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 0
   m_Material: {fileID: 6200000, guid: 42776a87e5f1f9a6b8d61b9a7225d906, type: 2}
   m_IncludeLayers:
     serializedVersion: 2

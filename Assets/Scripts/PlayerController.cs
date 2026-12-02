@@ -9,6 +9,14 @@ public class PlayerController : MonoBehaviour
     public float accelerationTime = 1.0f;
     public float decelerationTime = 5.0f;
 
+    public float jumpSpeed;
+    public Vector2 gravity; 
+
+    public float terminalVelocity = 10;
+
+    public float coyoteTime = 0.1f;
+    private float ungroundedTime = 0.0f;
+    
     private Rigidbody2D body;
     private Vector2 playerInput;
     public enum FacingDirection {
@@ -38,6 +46,18 @@ public class PlayerController : MonoBehaviour
 		playerInput = (direction==FacingDirection.right) ? Vector2.right : Vector2.left;
 	else
 		playerInput = Vector2.zero;
+
+	if (IsGrounded()) ungroundedTime = 0;
+	else ungroundedTime += Time.deltaTime;
+
+
+	if (Keyboard.current.spaceKey.wasPressedThisFrame && ungroundedTime < coyoteTime) {
+		ungroundedTime += coyoteTime+100;
+		body.linearVelocity+=new Vector2(0,jumpSpeed);
+	}
+
+
+	fixTerminalVelocity();
     }
 
     void FixedUpdate()
@@ -56,6 +76,16 @@ public class PlayerController : MonoBehaviour
 
 	    if (Mathf.Abs(body.linearVelocity.x)>maxSpeed)
 		    body.linearVelocity = new Vector2(Mathf.Abs(body.linearVelocity.x)/body.linearVelocity.x*maxSpeed,body.linearVelocity.y);
+
+	    body.linearVelocity+=gravity*Time.fixedDeltaTime;
+
+	    fixTerminalVelocity();
+    }
+
+    public void fixTerminalVelocity()
+    {
+	    if (Mathf.Abs(body.linearVelocity.y) > terminalVelocity)
+		    body.linearVelocity = new Vector2(body.linearVelocity.x,Mathf.Sign(body.linearVelocity.y)*terminalVelocity);
     }
 
     public bool IsWalking()
