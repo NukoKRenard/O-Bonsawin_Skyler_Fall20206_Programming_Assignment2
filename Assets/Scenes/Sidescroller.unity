@@ -4207,12 +4207,12 @@ MonoBehaviour:
   jumpsAllowed: 2
   coyoteTime: 0.1
   terminalVelocity: 20
+  groundedCheckDistance: 0.02
   chargeMultiplier: 3
   chargeTime: 1
   chargeCooldown: 3
   knockbackForceMultiplier: 100
   knockbackDischargeTime: 1
-  spriteRenderer: {fileID: 874392359}
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
