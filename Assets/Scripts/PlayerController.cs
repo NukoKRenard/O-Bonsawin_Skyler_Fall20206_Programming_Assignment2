@@ -25,6 +25,7 @@ public class PlayerController : MonoBehaviour
     private float ungroundedTime = 0.0f;
     private bool requestedJump=false;
     private int jumpsLeft = 1;
+    private bool usedGroundJump=false;
 
    
     [Header("Charge")]
@@ -184,8 +185,10 @@ public class PlayerController : MonoBehaviour
 			    //If the player requested a jump, and is able to jump. 
 			    if (requestedJump && jumpsLeft > 0)
 			    {
-				    if (ungroundedTime < coyoteTime)
+				    if (ungroundedTime < coyoteTime && !usedGroundJump)
 				    {
+					    StartCoroutine(CancelCoyote());
+					    usedGroundJump = true;
 					    EnactJump(jumpSpeed);
 				    }
 				    //We subtract one here, because the first jump will always be on the ground.
@@ -208,6 +211,14 @@ public class PlayerController : MonoBehaviour
 			    knockbackDischargeTimer+=Time.fixedDeltaTime;
 			    break;
 	    }
+    }
+
+    IEnumerator CancelCoyote()
+    {
+	    //Waits for the player to become ungrounded.
+	    yield return new WaitForSeconds(0.1f); 
+	    ungroundedTime+=coyoteTime;
+	    usedGroundJump=false;
     }
 
     //This is put into a function, as it is called for both normal jumps and midair jumps.
