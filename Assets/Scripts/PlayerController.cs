@@ -90,10 +90,14 @@ public class PlayerController : MonoBehaviour
 	if (Keyboard.current.spaceKey.wasPressedThisFrame) requestedJump=true;
 
 	//Charging controlls.
-	if (Keyboard.current.cKey.wasPressedThisFrame && chargeCooldownTime <= 0) frozenPhysicsState = PhysicsState.beginning; 
+	if (Keyboard.current.cKey.wasPressedThisFrame && chargeCooldownTime <= 0)
+	{
+		chargePercent=0;
+		frozenPhysicsState = PhysicsState.beginning; 
+	}
 
 	//If the player stops the charge, we want to make it so that the cooldown resets, but if they are not charging we don't want to reset the cooldown.
-	if (Keyboard.current.cKey.wasReleasedThisFrame && !(chargeCooldownTime>0)) chargeCooldownTime += chargeCooldown;
+	if (Keyboard.current.cKey.wasReleasedThisFrame && !(chargeCooldownTime>0)) chargeCooldownTime = chargeCooldown;
 	if (Keyboard.current.cKey.isPressed && chargeCooldownTime <= 0)
 	{
 		//Add to the charge while the player holds the C key.
@@ -104,7 +108,6 @@ public class PlayerController : MonoBehaviour
 			chargeCooldownTime=chargeCooldown;
 		}	
 	}
-	
 	//Reduce the cooldown while the charge is inactive.
 	if (frozenPhysicsState == PhysicsState.unfrozen)
 	{
@@ -117,7 +120,6 @@ public class PlayerController : MonoBehaviour
     //Try settinng the multiplier to zero, and you will see how this function changes the physics interaction.
     public void OnCollisionEnter2D(Collision2D other)
     {
-	   //If the player has hit a wall, we want the knockback to cancel.
 	   if (other.gameObject.CompareTag("Terrain"))
 		   knockbackDischargeTimer+=knockbackDischargeTime;
 	   
@@ -142,7 +144,7 @@ public class PlayerController : MonoBehaviour
 		    case PhysicsState.beginning:
 			    velocityBeforeCharge=body.linearVelocity;
 			    body.linearVelocity = Vector2.zero;
-			    frozenPhysicsState = PhysicsState.charging;
+			    frozenPhysicsState = PhysicsState.charging;			    
 			    break;
 
 		    //While the player is holding down the C key and is continuing to charge.
@@ -150,7 +152,7 @@ public class PlayerController : MonoBehaviour
 			    body.linearVelocity = Vector2.zero;
 			    break;
 
-		    //When the charge is fully charged, OR the player lets go of the Z key.
+		    //When the charge is fully charged, OR the player lets go of the C key.
 		    case PhysicsState.awaiting_release:
 			    body.linearVelocity = velocityBeforeCharge*chargePercent*chargeMultiplier;
 			    knockbackDischargeTimer=0;
@@ -158,7 +160,7 @@ public class PlayerController : MonoBehaviour
 			    frozenPhysicsState = PhysicsState.unfrozen;
 			    break;
 
-		    //Default movement behavoir. (Before and After a charge)
+		    //Default movement behavoir. (Before and After a charge)
 		    default:
 			    //Resets the number of jumps if the player is grounded.
 			    if (IsGrounded()) jumpsLeft = jumpsAllowed;
@@ -186,15 +188,12 @@ public class PlayerController : MonoBehaviour
 				    {
 					    EnactJump(jumpSpeed);
 				    }
-			    //We subtract one here, because the first jump will always be on the ground.
-			    else if (jumpsLeft-1>0)
-			    {
-				    jumpsLeft -=1;
-				    EnactJump(jumpSpeed);
-			    }
-
-
-
+				    //We subtract one here, because the first jump will always be on the ground.
+				    else if (jumpsLeft-1>0)
+				    {
+					    jumpsLeft -=1;
+					    EnactJump(jumpSpeed);
+				    }
 			    }
 			    requestedJump = false;
 
